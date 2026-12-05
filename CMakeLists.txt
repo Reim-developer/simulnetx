@@ -93,6 +93,24 @@ if(SIMULNETX_BUILD_TESTS)
 
     include(GoogleTest)
     gtest_discover_tests(simulnetx_tests)
+
+    # Packaging regression test: install to a scratch prefix and build
+    # tests/consumer through find_package with no C++ standard set by
+    # the consumer. Pins the contract that the exported target
+    # propagates cxx_std_20. Requires the library to be built first
+    # (the normal build-then-ctest flow).
+    add_test(NAME consumer_smoke
+        COMMAND ${CMAKE_COMMAND}
+            -DSIMULNETX_BUILD_DIR=${CMAKE_BINARY_DIR}
+            -DSIMULNETX_CONSUMER_SRC=${CMAKE_CURRENT_SOURCE_DIR}/tests/consumer
+            -DSIMULNETX_WORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/consumer-smoke
+            -DSIMULNETX_CONFIG=$<CONFIG>
+            -DSIMULNETX_GENERATOR=${CMAKE_GENERATOR}
+            -DSIMULNETX_GENERATOR_PLATFORM=${CMAKE_GENERATOR_PLATFORM}
+            -DSIMULNETX_GENERATOR_TOOLSET=${CMAKE_GENERATOR_TOOLSET}
+            -DSIMULNETX_CXX_COMPILER=${CMAKE_CXX_COMPILER}
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/consumer/run_consumer_test.cmake)
+    set_tests_properties(consumer_smoke PROPERTIES TIMEOUT 900)
 endif()
 
 option(SIMULNETX_BUILD_EXAMPLES "Build simulnetx examples" ${SIMULNETX_TOP_LEVEL})
