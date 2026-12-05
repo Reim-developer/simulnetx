@@ -599,6 +599,9 @@ void tcp_connection::handle_syn_sent(bool is_syn, bool is_ack, std::uint64_t seq
         if (!unacked_.empty() && unacked_.front().seq == 0) {
             unacked_.pop_front();
         }
+        // The SYN was acknowledged: handshake retransmissions do not
+        // consume the first data flight's budget.
+        rto_retries_ = 0;
         disarm_rto();
         state_ = state::established;
         connected_ = true;
@@ -637,6 +640,9 @@ void tcp_connection::handle_syn_rcvd(bool is_syn, bool is_ack, std::uint64_t seq
         if (!unacked_.empty() && unacked_.front().seq == 0) {
             unacked_.pop_front();
         }
+        // The SYN+ACK was acknowledged: handshake retransmissions do
+        // not consume the first data flight's budget.
+        rto_retries_ = 0;
         disarm_rto();
         state_ = state::established;
         connected_ = true;
@@ -746,6 +752,11 @@ void tcp_connection::advance_window(std::uint64_t ack) {
         return;
     }
     if (unacked_.empty()) {
+        // The ACK acknowledged new data: the retransmission budget
+        // restarts with the next flight. Without the reset here,
+        // retries accumulate across flights and a later write
+        // exhausts its budget while its ACK is still in flight.
+        rto_retries_ = 0;
         disarm_rto();
     } else {
         // The RTO restarts whenever an ACK advances the send window.

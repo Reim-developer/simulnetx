@@ -99,6 +99,7 @@ if(SIMULNETX_BUILD_TESTS)
     # fails on the unfixed code and passes with the fix.
     add_executable(simulnetx_regressions
         tests/regressions/001_DuplicateSegmentReAck.cxx
+        tests/regressions/002_RtoRetryBudgetReset.cxx
     )
     target_link_libraries(simulnetx_regressions PRIVATE simulnetx GTest::gtest_main)
 
