@@ -43,7 +43,7 @@ target_link_libraries(your_target PRIVATE simulnetx::simulnetx)
 include(FetchContent)
 FetchContent_Declare(simulnetx
     GIT_REPOSITORY https://github.com/Reim-developer/simulnetx.git
-    GIT_TAG v1.1.0)
+    GIT_TAG v1.1.1)
 FetchContent_MakeAvailable(simulnetx)
 target_link_libraries(your_target PRIVATE simulnetx::simulnetx)
 ```

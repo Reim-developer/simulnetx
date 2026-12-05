@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.1.1
+
+Bug fixes only. No public API changes; the 1.0.0 freeze in
+docs/stability.md is unchanged.
+
+Fixed:
+
+- TCP: a duplicate data segment (retransmission of bytes already
+  received, after its ACK was lost) now triggers an immediate ACK
+  of the cumulative receive position. Previously no ACK was sent,
+  and the sender's write completed with `timed_out` on a healthy
+  link although the receiver held the data.
+- TCP: the RTO retransmission budget now resets on every ACK that
+  advances the send window, including an ACK that empties the
+  window, and at handshake completion. Previously the retry count
+  accumulated across flights; on a link whose RTT exceeds the
+  initial RTO, a write could complete with `timed_out` while its
+  ACK was still in flight.
+
+Both defects are pinned by regression tests under
+tests/regressions/ (cases 001 and 002), each failing on 1.1.0 and
+passing on 1.1.1.
+
 ## 1.1.0
 
 Packaging only. No public API, behavior, trace format or error
