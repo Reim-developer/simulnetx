@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+Changed:
+
+- License changed to Apache-2.0 only (previously MIT). Releases up to
+  1.1.1 remain available under their original terms.
+
 ## 1.1.1
 
 Bug fixes only. No public API changes; the 1.0.0 freeze in
