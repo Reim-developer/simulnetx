@@ -17,6 +17,12 @@
 #   SIMULNETX_CONFIG             build configuration (default: Release)
 #   SIMULNETX_GENERATOR_PLATFORM generator platform (e.g. x64)
 #   SIMULNETX_GENERATOR_TOOLSET  generator toolset
+#   SIMULNETX_CXX_FLAGS          main build's CMAKE_CXX_FLAGS
+#   SIMULNETX_EXE_LINKER_FLAGS   main build's CMAKE_EXE_LINKER_FLAGS
+#
+# The flag inputs matter when the main build is instrumented (e.g.
+# ASan/UBSan): the installed archive then references sanitizer
+# runtime symbols, and the consumer must link with matching flags.
 
 foreach(var SIMULNETX_BUILD_DIR SIMULNETX_CONSUMER_SRC SIMULNETX_WORK_DIR
             SIMULNETX_GENERATOR SIMULNETX_CXX_COMPILER)
@@ -65,6 +71,14 @@ endif()
 if(DEFINED SIMULNETX_GENERATOR_TOOLSET
         AND NOT "${SIMULNETX_GENERATOR_TOOLSET}" STREQUAL "")
     list(APPEND configure_args -T "${SIMULNETX_GENERATOR_TOOLSET}")
+endif()
+if(DEFINED SIMULNETX_CXX_FLAGS AND NOT "${SIMULNETX_CXX_FLAGS}" STREQUAL "")
+    list(APPEND configure_args "-DCMAKE_CXX_FLAGS=${SIMULNETX_CXX_FLAGS}")
+endif()
+if(DEFINED SIMULNETX_EXE_LINKER_FLAGS
+        AND NOT "${SIMULNETX_EXE_LINKER_FLAGS}" STREQUAL "")
+    list(APPEND configure_args
+        "-DCMAKE_EXE_LINKER_FLAGS=${SIMULNETX_EXE_LINKER_FLAGS}")
 endif()
 
 run_step("configure" "${CMAKE_COMMAND}" ${configure_args})
