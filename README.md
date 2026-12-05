@@ -129,4 +129,4 @@ docs/scenario.md.
 
 ## License
 
-MIT. See LICENSE.
+MIT. See LICENSE. Attribution notices are in the NOTICE file.
