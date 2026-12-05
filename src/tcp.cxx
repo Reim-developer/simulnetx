@@ -251,8 +251,14 @@ void tcp_connection::on_segment(node_id from, std::uint16_t src_port,
     // The FIN's seq is the seq after the data in this segment.
     const std::uint64_t fin_seq = seq + payload.size();
     if (!payload.empty()) {
+        // Any data segment is ACKed: new bytes advance the cumulative
+        // position, a duplicate segment (its first ACK was lost)
+        // re-ACKs it, and an out-of-order segment duplicate-ACKs the
+        // gap. Without the duplicate case, a sender whose ACK was
+        // lost retransmits into silence until it times out on a
+        // healthy link.
+        ack_needed = true;
         if (absorb(seq, std::move(payload))) {
-            ack_needed = true;
             if (fin_queued_ && fin_queued_seq_ == recv_next_) {
                 fin_queued_ = false;
                 if (!process_fin()) {
@@ -673,8 +679,9 @@ bool tcp_connection::absorb(std::uint64_t seq, std::vector<std::byte> payload) {
         seq = recv_next_;
     }
     if (seq > recv_next_) {
-        // Out of order: buffer for reassembly (no ACK yet - the peer
-        // retransmits the missing bytes on its RTO).
+        // Out of order: buffer for reassembly. The caller
+        // duplicate-ACKs the gap; the peer retransmits the missing
+        // bytes on its RTO.
         reassembly_[seq] = std::move(payload);
         return false;
     }

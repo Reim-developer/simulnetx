@@ -94,6 +94,22 @@ if(SIMULNETX_BUILD_TESTS)
     include(GoogleTest)
     gtest_discover_tests(simulnetx_tests)
 
+    # Regression tests: one file per fixed defect under
+    # tests/regressions/, aggregated into a single target. Each case
+    # fails on the unfixed code and passes with the fix.
+    add_executable(simulnetx_regressions
+        tests/regressions/001_DuplicateSegmentReAck.cxx
+    )
+    target_link_libraries(simulnetx_regressions PRIVATE simulnetx GTest::gtest_main)
+
+    if(MSVC)
+        target_compile_options(simulnetx_regressions PRIVATE /W4 /WX)
+    else()
+        target_compile_options(simulnetx_regressions PRIVATE -Wall -Wextra -Werror)
+    endif()
+
+    gtest_discover_tests(simulnetx_regressions)
+
     # Packaging regression test: install to a scratch prefix and build
     # tests/consumer through find_package with no C++ standard set by
     # the consumer. Pins the contract that the exported target
