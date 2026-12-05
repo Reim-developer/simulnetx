@@ -18,6 +18,11 @@ target_include_directories(simulnetx PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:include>
 )
+# The public headers require C++20 (e.g. lambdas in unevaluated
+# contexts in detail/reflect_generated.hxx). Propagate the requirement
+# to consumers: without this, a find_package consumer that does not set
+# C++20 itself fails to compile the headers.
+target_compile_features(simulnetx PUBLIC cxx_std_20)
 
 if(MSVC)
     target_compile_options(simulnetx PRIVATE /W4 /WX)
