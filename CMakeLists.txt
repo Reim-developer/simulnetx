@@ -24,13 +24,27 @@ target_include_directories(simulnetx PUBLIC
 # C++20 itself fails to compile the headers.
 target_compile_features(simulnetx PUBLIC cxx_std_20)
 
+# Same target name for find_package and subproject (FetchContent /
+# add_subdirectory) consumers.
+add_library(simulnetx::simulnetx ALIAS simulnetx)
+
+# Tests and examples default on for top-level builds only. Subproject
+# consumers build just the library unless they opt in explicitly.
+# (PROJECT_IS_TOP_LEVEL needs CMake 3.21; the 3.20 floor stays for
+# 1.x consumers, so use the equivalent source-dir comparison.)
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    set(SIMULNETX_TOP_LEVEL ON)
+else()
+    set(SIMULNETX_TOP_LEVEL OFF)
+endif()
+
 if(MSVC)
     target_compile_options(simulnetx PRIVATE /W4 /WX)
 else()
     target_compile_options(simulnetx PRIVATE -Wall -Wextra -Werror)
 endif()
 
-option(SIMULNETX_BUILD_TESTS "Build simulnetx tests" ON)
+option(SIMULNETX_BUILD_TESTS "Build simulnetx tests" ${SIMULNETX_TOP_LEVEL})
 
 if(SIMULNETX_BUILD_TESTS)
     include(FetchContent)
@@ -81,7 +95,7 @@ if(SIMULNETX_BUILD_TESTS)
     gtest_discover_tests(simulnetx_tests)
 endif()
 
-option(SIMULNETX_BUILD_EXAMPLES "Build simulnetx examples" ON)
+option(SIMULNETX_BUILD_EXAMPLES "Build simulnetx examples" ${SIMULNETX_TOP_LEVEL})
 
 if(SIMULNETX_BUILD_EXAMPLES)
     add_executable(retry_under_loss examples/retry_under_loss.cxx)
