@@ -18,6 +18,41 @@ cmake --build build
 ctest --test-dir build
 ```
 
+## Consuming simulnetx
+
+simulnetx is a compiled library: public headers plus a static
+archive. It requires C++20. The requirement propagates through the
+CMake target, so consumers do not set the standard themselves.
+
+### Installed package
+
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+cmake --install build --prefix <prefix>
+```
+
+```cmake
+find_package(simulnetx 1.1 REQUIRED)
+target_link_libraries(your_target PRIVATE simulnetx::simulnetx)
+```
+
+### FetchContent
+
+```cmake
+include(FetchContent)
+FetchContent_Declare(simulnetx
+    GIT_REPOSITORY https://github.com/Reim-developer/simulnetx.git
+    GIT_TAG v1.1.0)
+FetchContent_MakeAvailable(simulnetx)
+target_link_libraries(your_target PRIVATE simulnetx::simulnetx)
+```
+
+As a subproject, simulnetx builds only the library. Its tests and
+examples are opt-in (`-DSIMULNETX_BUILD_TESTS=ON`,
+`-DSIMULNETX_BUILD_EXAMPLES=ON`); top-level builds enable both by
+default.
+
 ## Example
 
 ```cpp
