@@ -25,3 +25,26 @@ jobs:
 
       - name: Test
         run: ctest --test-dir build -C Release --output-on-failure
+
+  consumer-smoke:
+    name: consumer-smoke (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release
+
+      # Installs to a scratch prefix and builds tests/consumer
+      # through find_package with no consumer-side C++ standard:
+      # pins the exported target's cxx_std_20 propagation.
+      - name: Consumer smoke test
+        run: ctest --test-dir build -C Release -R consumer_smoke --output-on-failure
